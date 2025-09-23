@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turkish Slugify - Browser Example</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            min-height: 50px;
+            margin-top: 20px;
+        }
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px 10px 0;
+        }
+        button:hover {
+            background: #c0392b;
+        }
+        .examples {
+            margin-top: 30px;
+        }
+        .example-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .example-item:hover {
+            background: #e9ecef;
+        }
+        .url-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇹🇷 Turkish Slugify - Browser Demo</h1>
+        
+        <div class="input-group">
+            <label for="textInput">Türkçe Metin:</label>
+            <textarea id="textInput" rows="3" placeholder="Türkçe karakterler içeren metninizi buraya yazın...">Merhaba Dünya! Bu çok güzel bir örnek.</textarea>
+        </div>
+
+        <div class="options">
+            <div class="input-group">
+                <label for="separator">Ayırıcı:</label>
+                <input type="text" id="separator" value="-" maxlength="1">
+            </div>
+            
+            <div class="input-group">
+                <label for="maxLength">Max Uzunluk:</label>
+                <input type="number" id="maxLength" min="0" max="100" value="">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="lowercase" checked>
+                <label for="lowercase">Küçük harf</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="strict">
+                <label for="strict">Sıkı mod</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="preserveCase">
+                <label for="preserveCase">Büyük/küçük harf koru</label>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="customReplacements">Özel Değiştirmeler (JSON):</label>
+            <input type="text" id="customReplacements" placeholder='{"&": "and", "@": "at"}'>
+        </div>
+
+        <button onclick="convert()">🔄 Dönüştür</button>
+        <button onclick="copyResult()">📋 Kopyala</button>
+        <button onclick="clearAll()">🗑️ Temizle</button>
+
+        <div class="result" id="result">Sonuç burada görünecek...</div>
+        
+        <div class="url-preview" id="urlPreview" style="display: none;">
+            URL Önizleme: <span id="urlExample"></span>
+        </div>
+
+        <div class="examples">
+            <h3>📝 Örnek Metinler:</h3>
+            <div class="example-item" onclick="setExample('İstanbul Üniversitesi Bilgisayar Mühendisliği')">
+                İstanbul Üniversitesi Bilgisayar Mühendisliği
+            </div>
+            <div class="example-item" onclick="setExample('Çok Güzel Türkçe Makale Başlığı & Özet')">
+                Çok Güzel Türkçe Makale Başlığı & Özet
+            </div>
+            <div class="example-item" onclick="setExample('React.js ile Modern Web Geliştirme Öğreniyoruz!')">
+                React.js ile Modern Web Geliştirme Öğreniyoruz!
+            </div>
+            <div class="example-item" onclick="setExample('E-Ticaret Sitesi için SEO Dostu URL Yapısı')">
+                E-Ticaret Sitesi için SEO Dostu URL Yapısı
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { turkishSlugify } from '../dist/index.esm.js';
+        
+        window.turkishSlugify = turkishSlugify;
+        
+        window.convert = function() {
+            const text = document.getElementById('textInput').value;
+            const separator = document.getElementById('separator').value || '-';
+            const maxLength = parseInt(document.getElementById('maxLength').value) || null;
+            const lowercase = document.getElementById('lowercase').checked;
+            const strict = document.getElementById('strict').checked;
+            const preserveCase = document.getElementById('preserveCase').checked;
+            const customReplacementsText = document.getElementById('customReplacements').value;
+            
+            let customReplacements = {};
+            if (customReplacementsText) {
+                try {
+                    customReplacements = JSON.parse(customReplacementsText);
+                } catch (e) {
+                    alert('Geçersiz JSON formatı: ' + e.message);
+                    return;
+                }
+            }
+            
+            const options = {
+                separator,
+                lowercase,
+                strict,
+                preserveCase,
+                ...(maxLength && { maxLength }),
+                ...(Object.keys(customReplacements).length && { customReplacements })
+            };
+            
+            const result = turkishSlugify(text, options);
+            document.getElementById('result').textContent = result;
+            
+            const urlPreview = document.getElementById('urlPreview');
+            const urlExample = document.getElementById('urlExample');
+            if (result) {
+                urlExample.textContent = `https://example.com/blog/${result}`;
+                urlPreview.style.display = 'block';
+            } else {
+                urlPreview.style.display = 'none';
+            }
+        };
+        
+        window.setExample = function(text) {
+            document.getElementById('textInput').value = text;
+            convert();
+        };
+        
+        window.copyResult = function() {
+            const result = document.getElementById('result').textContent;
+            if (result && result !== 'Sonuç burada görünecek...') {
+                navigator.clipboard.writeText(result).then(() => {
+                    alert('✅ Sonuç panoya kopyalandı!');
+                }).catch(() => {
+                    alert('❌ Kopyalama başarısız oldu.');
+                });
+            }
+        };
+        
+        window.clearAll = function() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('result').textContent = 'Sonuç burada görünecek...';
+            document.getElementById('urlPreview').style.display = 'none';
+            document.getElementById('customReplacements').value = '';
+            document.getElementById('maxLength').value = '';
+        };
+        
+        document.getElementById('textInput').addEventListener('input', convert);
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', convert);
+        });
+        
+        convert();
+    </script>
+</body>
+</html>
